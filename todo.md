@@ -1,0 +1,76 @@
+# Rocks Dashboard TODO
+
+## Database & Backend
+- [x] Database schema: rocks, subtasks, milestones, comments tables
+- [x] Seed script with 6 example rocks (3 Jack, 3 Daniel, 1 Darko placeholder)
+- [x] tRPC router: rocks CRUD (list, get, create, update, delete, archive)
+- [x] tRPC router: subtasks (list, toggle complete, create, delete)
+- [x] tRPC router: milestones (list, update status, create, delete)
+- [x] tRPC router: comments (list, create with @mention)
+- [x] tRPC router: dashboard stats (team progress, individual progress, at-risk)
+- [x] Auto-calculate rock progress from subtask completion
+- [x] Role-based permission guards (owner-only edit, admin-only create/archive)
+
+## Frontend - Layout & Theme
+- [x] Global theme: elegant palette, Inter font, refined spacing
+- [x] AppLayout with sidebar navigation
+- [x] Navigation items: Dashboard, Rocks, Timeline, At Risk, Reminders, Digest
+- [x] Responsive sidebar (collapsible on mobile)
+- [x] Live at-risk count badge in sidebar
+
+## Frontend - Team Dashboard (Landing Page)
+- [x] Team header with quarter and team progress bar
+- [x] Three-column person cards (Jack, Darko, Daniel)
+- [x] Per-person progress bar and rock count
+- [x] Rock list per person with color-coded status dots
+- [x] Upcoming milestones section (next 14 days)
+- [x] At-risk rocks summary section
+- [x] Last updated timestamp + refresh button
+
+## Frontend - Individual Rock Cards View
+- [x] Filter bar (by owner, status)
+- [x] Rock card grid grouped by owner
+- [x] Card: title, progress bar, status badge, deadline, subtask count
+- [x] Expandable card: SMART objective, subtasks with checkboxes, milestones, comments
+- [x] Progress auto-calculation on subtask toggle (optimistic update)
+- [x] Milestone status update dropdown
+
+## Frontend - Timeline / Gantt View
+- [x] Horizontal timeline Jan–Mar 2026
+- [x] Rock bars color-coded by owner (Jack=blue, Darko=green, Daniel=orange)
+- [x] Milestone markers on timeline
+- [x] Today line indicator
+- [x] Progress fill overlay on bars
+
+## Frontend - At-Risk Dashboard
+- [x] Auto-filter: status=At Risk OR progress<50% with <30 days remaining
+- [x] Risk level classification (critical/high/medium)
+- [x] Red alert styling with days remaining
+- [x] Summary stats (total, on track, at risk, completed)
+
+## Frontend - Discord/Slack Reminders View
+- [x] Pre-written weekly update message per person
+- [x] Per-rock individual reminder messages
+- [x] One-click copy-to-clipboard per message
+- [x] Filter by owner
+
+## Frontend - Weekly Digest Export
+- [x] Formatted summary: team progress, milestones achieved, at-risk rocks, next week focus
+- [x] One-click copy-to-clipboard
+- [x] Preview rendered message
+- [x] Summary stats cards
+
+## Frontend - Comments / Updates Feed
+- [x] Per-rock timestamped comment feed
+- [x] @mention support (Jack, Darko, Daniel highlighted)
+- [x] Add comment form (authenticated users only)
+
+## Polish & Quality
+- [x] Mobile-responsive layout (stacked cards, tap-friendly)
+- [x] Smooth progress bar animations
+- [x] Loading skeletons (shimmer)
+- [x] Empty states
+- [x] Vitest unit tests (14 tests passing)
+
+## Deployment
+- [ ] Save checkpoint and publish

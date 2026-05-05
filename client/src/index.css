@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap');
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
@@ -43,6 +44,17 @@
 }
 
 :root {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'DM Sans', 'Inter', system-ui, sans-serif;
+  /* Status colors */
+  --color-status-green: oklch(0.527 0.154 150.069);
+  --color-status-yellow: oklch(0.769 0.188 70.08);
+  --color-status-red: oklch(0.577 0.245 27.325);
+  --color-status-gray: oklch(0.52 0.02 247);
+  /* Owner colors */
+  --color-jack: oklch(0.48 0.15 240);
+  --color-darko: oklch(0.48 0.14 150);
+  --color-daniel: oklch(0.62 0.18 45);
   --primary: var(--color-blue-700);
   --primary-foreground: var(--color-blue-50);
   --sidebar-primary: var(--color-blue-600);
@@ -119,6 +131,12 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -132,6 +150,42 @@
     @apply cursor-pointer;
   }
 }
+
+/* ─── Status color utilities ─────────────────────────────────────────────── */
+.status-green { color: var(--color-status-green); }
+.status-yellow { color: var(--color-status-yellow); }
+.status-red { color: var(--color-status-red); }
+.status-gray { color: var(--color-status-gray); }
+.bg-status-green { background-color: var(--color-status-green); }
+.bg-status-yellow { background-color: var(--color-status-yellow); }
+.bg-status-red { background-color: var(--color-status-red); }
+.bg-status-gray { background-color: var(--color-status-gray); }
+/* ─── Owner color utilities ──────────────────────────────────────────────── */
+.text-jack { color: var(--color-jack); }
+.text-darko { color: var(--color-darko); }
+.text-daniel { color: var(--color-daniel); }
+.bg-jack { background-color: var(--color-jack); }
+.bg-darko { background-color: var(--color-darko); }
+.bg-daniel { background-color: var(--color-daniel); }
+.border-jack { border-color: var(--color-jack); }
+.border-darko { border-color: var(--color-darko); }
+.border-daniel { border-color: var(--color-daniel); }
+/* ─── Progress bar animation ──────────────────────────────────────────────── */
+@keyframes progress-fill { from { width: 0%; } to { width: var(--progress-width); } }
+.progress-bar-animated { animation: progress-fill 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+/* ─── Card hover ──────────────────────────────────────────────────────────── */
+.card-hover { transition: box-shadow 0.2s ease, transform 0.2s ease; }
+.card-hover:hover { box-shadow: 0 8px 30px oklch(0.145 0.015 247 / 0.08); transform: translateY(-1px); }
+/* ─── Mention highlight ───────────────────────────────────────────────────── */
+.mention { color: var(--primary); font-weight: 500; background: oklch(0.38 0.12 247 / 0.08); padding: 0 3px; border-radius: 3px; }
+/* ─── Shimmer ─────────────────────────────────────────────────────────────── */
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.shimmer { background: linear-gradient(90deg, oklch(0.93 0.003 247) 25%, oklch(0.97 0.001 247) 50%, oklch(0.93 0.003 247) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+/* ─── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: oklch(0.85 0.005 247); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: oklch(0.75 0.01 247); }
 
 @layer components {
   /**
