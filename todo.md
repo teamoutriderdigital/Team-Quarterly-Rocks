@@ -110,4 +110,7 @@
 ## Send to Discord Button + Friday Schedule
 - [x] Add tRPC mutation: reminders.sendToDiscord (admin-only, calls the Discord webhook)
 - [x] Add "Send to Discord" button in Reminders page header with loading/success/error states
-- [ ] Configure Friday 9am recurring scheduled task
+- [x] Configure Friday 9am recurring scheduled task
+
+## Timeline Fix
+- [x] Rebuild Timeline page with proper Gantt chart: horizontal scroll, vertical scroll, frozen left column, visible bars, milestone diamonds, today line, color-coded by owner
