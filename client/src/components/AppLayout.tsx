@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
+import { useActiveQuarter } from "@/contexts/QuarterContext";
 
 const NAV_ITEMS = [
   { path: "/", label: "Team Dashboard", icon: LayoutDashboard },
@@ -31,7 +32,12 @@ interface AppLayoutProps {
 export default function AppLayout({ children }: AppLayoutProps) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { data: stats } = trpc.dashboard.teamStats.useQuery({ quarter: "Q1 2026" });
+  const { activeQuarter } = useActiveQuarter();
+
+  const { data: stats } = trpc.dashboard.teamStats.useQuery(
+    { quarter: activeQuarter },
+    { enabled: !!activeQuarter }
+  );
   const atRiskCount = stats?.atRiskRocks?.length ?? 0;
 
   return (
@@ -54,11 +60,11 @@ export default function AppLayout({ children }: AppLayoutProps) {
           </div>
         </div>
 
-        {/* Quarter badge */}
+        {/* Active Quarter badge */}
         <div className="px-4 pt-4 pb-2">
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/8 border border-primary/15">
             <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs font-semibold text-primary">Q1 2026 — Active</span>
+            <span className="text-xs font-semibold text-primary">{activeQuarter} — Active</span>
           </div>
         </div>
 
@@ -81,7 +87,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
                 <Icon className={cn("w-4 h-4 flex-shrink-0", isActive ? "text-primary" : "")} />
                 {label}
                 {path === "/at-risk" && atRiskCount > 0 && (
-                  <span className="ml-auto text-xs bg-red-100 text-red-600 font-semibold px-1.5 py-0.5 rounded-full min-w-[1.25rem] text-center">{atRiskCount}</span>
+                  <span className="ml-auto text-xs bg-red-100 text-red-600 font-semibold px-1.5 py-0.5 rounded-full min-w-[1.25rem] text-center">
+                    {atRiskCount}
+                  </span>
                 )}
               </Link>
             );

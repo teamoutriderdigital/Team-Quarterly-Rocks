@@ -1,4 +1,5 @@
 import { trpc } from "@/lib/trpc";
+import { useActiveQuarter } from "@/contexts/QuarterContext";
 import { AlertTriangle, Clock, TrendingDown, CheckCircle2 } from "lucide-react";
 import {
   cn,
@@ -13,7 +14,6 @@ import {
 } from "@/lib/utils";
 import type { RockStatus } from "@/lib/utils";
 
-const QUARTER = "Q1 2026";
 
 function RiskCard({ rock }: { rock: any }) {
   const daysLeft = rock.deadline
@@ -120,7 +120,8 @@ function RiskCard({ rock }: { rock: any }) {
 }
 
 export default function AtRisk() {
-  const { data, isLoading } = trpc.dashboard.teamStats.useQuery({ quarter: QUARTER });
+  const { activeQuarter } = useActiveQuarter();
+  const { data, isLoading } = trpc.dashboard.teamStats.useQuery({ quarter: activeQuarter });
 
   const atRiskRocks = data?.atRiskRocks ?? [];
   const allRocks = data?.rocks ?? [];
@@ -141,7 +142,7 @@ export default function AtRisk() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight">At-Risk Dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{QUARTER} · Rocks requiring immediate attention</p>
+          <p className="text-sm text-muted-foreground mt-0.5">{activeQuarter} · Rocks requiring immediate attention</p>
         </div>
         {atRiskRocks.length > 0 && (
           <div className="flex items-center gap-2 px-4 py-2 bg-red-50 border border-red-200 rounded-xl">

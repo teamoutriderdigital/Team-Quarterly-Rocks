@@ -1,8 +1,8 @@
 import { trpc } from "@/lib/trpc";
+import { useActiveQuarter } from "@/contexts/QuarterContext";
 import { cn, formatDateShort, getOwnerBarColor, getOwnerTextColor, getStatusBadgeClasses, getProgressColor } from "@/lib/utils";
 import type { RockStatus } from "@/lib/utils";
 
-const QUARTER = "Q1 2026";
 const Q1_START = new Date("2026-01-01");
 const Q1_END = new Date("2026-03-31");
 const TOTAL_DAYS = Math.ceil((Q1_END.getTime() - Q1_START.getTime()) / (1000 * 60 * 60 * 24));
@@ -25,7 +25,8 @@ function pct(days: number) {
 }
 
 export default function Timeline() {
-  const { data, isLoading } = trpc.dashboard.teamStats.useQuery({ quarter: QUARTER });
+  const { activeQuarter } = useActiveQuarter();
+  const { data, isLoading } = trpc.dashboard.teamStats.useQuery({ quarter: activeQuarter });
   const today = new Date();
   const todayOffset = pct(dayOffset(today));
 
@@ -48,7 +49,7 @@ export default function Timeline() {
     <div className="p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
       <div>
         <h1 className="text-2xl font-bold text-foreground tracking-tight">Timeline</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">{QUARTER} — January through March</p>
+        <p className="text-sm text-muted-foreground mt-0.5">{activeQuarter} — January through March</p>
       </div>
 
       <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">

@@ -12,6 +12,7 @@ import Reminders from "./pages/Reminders";
 import Digest from "./pages/Digest";
 import Manage from "./pages/Manage";
 import AppLayout from "./components/AppLayout";
+import { QuarterProvider } from "./contexts/QuarterContext";
 
 function Router() {
   return (
@@ -37,7 +38,9 @@ function App() {
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster richColors position="top-right" />
-          <Router />
+          <QuarterProvider>
+            <Router />
+          </QuarterProvider>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

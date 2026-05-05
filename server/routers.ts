@@ -20,8 +20,11 @@ import {
   getRocks,
   getSubtasksByRock,
   getSubtasksByRocks,
+  clearAllRocks,
+  getActiveQuarter,
   seedDatabase,
   seedQ2Database,
+  setActiveQuarter,
   toggleSubtask,
   updateMilestone,
   updateRock,
@@ -295,6 +298,29 @@ const dashboardRouter = router({
     }),
 });
 
+// ─── Settings Router ────────────────────────────────────────────────────────
+
+const settingsRouter = router({
+  getActiveQuarter: publicProcedure.query(async () => {
+    return { quarter: await getActiveQuarter() };
+  }),
+
+  setActiveQuarter: protectedProcedure
+    .input(z.object({ quarter: z.enum(QUARTERS) }))
+    .mutation(async ({ ctx, input }) => {
+      if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can change the active quarter" });
+      await setActiveQuarter(input.quarter);
+      return { success: true, quarter: input.quarter };
+    }),
+
+  clearAllRocks: protectedProcedure
+    .mutation(async ({ ctx }) => {
+      if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can clear all rocks" });
+      await clearAllRocks();
+      return { success: true };
+    }),
+});
+
 // ─── App Router ───────────────────────────────────────────────────────────────
 
 export const appRouter = router({
@@ -312,6 +338,7 @@ export const appRouter = router({
   milestones: milestonesRouter,
   comments: commentsRouter,
   dashboard: dashboardRouter,
+  settings: settingsRouter,
 });
 
 export type AppRouter = typeof appRouter;

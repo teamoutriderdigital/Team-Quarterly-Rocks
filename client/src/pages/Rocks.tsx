@@ -28,8 +28,8 @@ import {
   renderMentions,
 } from "@/lib/utils";
 import type { RockStatus, MilestoneStatus } from "@/lib/utils";
+import { useActiveQuarter } from "@/contexts/QuarterContext";
 
-const QUARTER = "Q1 2026";
 const OWNERS = ["All", "Jack", "Darko", "Daniel"] as const;
 const STATUSES = ["All", "Not Started", "In Progress", "At Risk", "Completed"] as const;
 
@@ -261,10 +261,11 @@ function RockCard({ rock }: { rock: any }) {
 }
 
 export default function Rocks() {
+  const { activeQuarter } = useActiveQuarter();
   const [ownerFilter, setOwnerFilter] = useState<string>("All");
   const [statusFilter, setStatusFilter] = useState<string>("All");
 
-  const { data: stats, isLoading } = trpc.dashboard.teamStats.useQuery({ quarter: QUARTER });
+  const { data: stats, isLoading } = trpc.dashboard.teamStats.useQuery({ quarter: activeQuarter });
 
   const rocks = stats?.rocks ?? [];
   const filtered = rocks.filter(r => {
@@ -283,7 +284,7 @@ export default function Rocks() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight">Rock Cards</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{QUARTER} · {rocks.length} rocks total</p>
+          <p className="text-sm text-muted-foreground mt-0.5">{activeQuarter} · {rocks.length} rocks total</p>
         </div>
       </div>
 

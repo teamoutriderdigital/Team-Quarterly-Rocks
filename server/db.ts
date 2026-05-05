@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { comments, milestones, rocks, subtasks, users, type InsertComment, type InsertMilestone, type InsertRock, type InsertSubtask, type InsertUser } from "../drizzle/schema";
+import { appSettings, comments, milestones, rocks, subtasks, users, type InsertComment, type InsertMilestone, type InsertRock, type InsertSubtask, type InsertUser } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -773,4 +773,35 @@ export async function seedQ2Database() {
   ]);
 
   console.log("[Seed] Q2 2026 database seeded: 4 company rocks + 4 Jack + 4 Daniel + 3 Darko = 15 rocks.");
+}
+
+// ─── App Settings ─────────────────────────────────────────────────────────────
+
+const DEFAULT_ACTIVE_QUARTER = "Q2 2026";
+
+export async function getActiveQuarter(): Promise<string> {
+  const db = await getDb();
+  if (!db) return DEFAULT_ACTIVE_QUARTER;
+  const result = await db.select().from(appSettings).where(eq(appSettings.key, "activeQuarter")).limit(1);
+  return result[0]?.value ?? DEFAULT_ACTIVE_QUARTER;
+}
+
+export async function setActiveQuarter(quarter: string): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("DB not available");
+  await db.insert(appSettings)
+    .values({ key: "activeQuarter", value: quarter })
+    .onDuplicateKeyUpdate({ set: { value: quarter } });
+}
+
+// ─── Clear All Rocks (admin only) ─────────────────────────────────────────────
+
+export async function clearAllRocks(): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("DB not available");
+  // Delete in dependency order
+  await db.delete(comments);
+  await db.delete(milestones);
+  await db.delete(subtasks);
+  await db.delete(rocks);
 }

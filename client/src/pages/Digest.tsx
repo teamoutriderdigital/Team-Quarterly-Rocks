@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useActiveQuarter } from "@/contexts/QuarterContext";
 import { toast } from "sonner";
 import { Copy, Check, FileText, TrendingUp, AlertTriangle, Calendar, Target } from "lucide-react";
 import { cn, formatDateShort, copyToClipboard } from "@/lib/utils";
 
-const QUARTER = "Q1 2026";
 
-function generateWeeklyDigest(data: any): string {
+function generateWeeklyDigest(data: any, activeQuarter: string): string {
   if (!data) return "";
 
   const { rocks, teamProgress, memberStats, upcomingMilestones, atRiskRocks, milestones } = data;
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
   const week = `Week of ${today}`;
 
-  let digest = `📊 **OUTRIDER DIGITAL — ${QUARTER} WEEKLY DIGEST**\n`;
+  let digest = `📊 **OUTRIDER DIGITAL — ${activeQuarter} WEEKLY DIGEST**\n`;
   digest += `${week}\n`;
   digest += `${"─".repeat(50)}\n\n`;
 
@@ -86,10 +86,11 @@ function generateWeeklyDigest(data: any): string {
 }
 
 export default function Digest() {
+  const { activeQuarter } = useActiveQuarter();
   const [copied, setCopied] = useState(false);
-  const { data, isLoading } = trpc.dashboard.teamStats.useQuery({ quarter: QUARTER });
+  const { data, isLoading } = trpc.dashboard.teamStats.useQuery({ quarter: activeQuarter });
 
-  const digest = data ? generateWeeklyDigest(data) : "";
+  const digest = data ? generateWeeklyDigest(data, activeQuarter) : "";
 
   const handleCopy = async () => {
     const success = await copyToClipboard(digest);

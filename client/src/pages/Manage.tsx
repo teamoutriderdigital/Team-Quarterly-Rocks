@@ -3,11 +3,12 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useActiveQuarter } from "@/contexts/QuarterContext";
 import {
   Plus, Pencil, Trash2, ChevronDown, ChevronRight, X,
   Tag, Calendar, User, Building2, CheckSquare, Milestone,
   Search, Filter, SlidersHorizontal, MoreHorizontal,
-  AlertCircle, CheckCircle2, Clock, Circle,
+  AlertCircle, CheckCircle2, Clock, Circle, Zap, Trash,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -623,9 +624,12 @@ function RockRow({ rock, isAdmin, isOwner, onEdit, onDelete }: RockRowProps) {
 export default function Manage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
+  const { activeQuarter: globalActiveQuarter } = useActiveQuarter();
 
-  // Filters
-  const [activeQuarter, setActiveQuarter] = useState<Quarter | "All">("Q2 2026");
+  // Filters — default the tab to the global active quarter
+  const [tabQuarter, setTabQuarter] = useState<Quarter | "All">(
+    (globalActiveQuarter as Quarter) ?? "Q2 2026"
+  );
   const [filterOwner, setFilterOwner] = useState<Owner | "All">("All");
   const [filterStatus, setFilterStatus] = useState<RockStatus | "All">("All");
   const [filterType, setFilterType] = useState<RockType | "All">("All");
@@ -637,11 +641,12 @@ export default function Manage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editRock, setEditRock] = useState<null | { id: number; data: Partial<RockFormData> }>(null);
   const [deleteRockId, setDeleteRockId] = useState<number | null>(null);
+  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
 
   const utils = trpc.useUtils();
 
   const { data: allRocks = [], isLoading } = trpc.rocks.list.useQuery({
-    quarter: activeQuarter === "All" ? undefined : activeQuarter,
+    quarter: tabQuarter === "All" ? undefined : tabQuarter,
     archived: showArchived ? undefined : false,
   });
 
@@ -651,6 +656,26 @@ export default function Manage() {
       utils.dashboard.teamStats.invalidate();
       toast.success("Rock deleted");
       setDeleteRockId(null);
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const setActiveQuarterMutation = trpc.settings.setActiveQuarter.useMutation({
+    onSuccess: (res) => {
+      utils.settings.getActiveQuarter.invalidate();
+      utils.dashboard.teamStats.invalidate();
+      toast.success(`${res.quarter} is now the active quarter`);
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const clearAllRocksMutation = trpc.settings.clearAllRocks.useMutation({
+    onSuccess: () => {
+      utils.rocks.list.invalidate();
+      utils.dashboard.teamStats.invalidate();
+      utils.settings.getActiveQuarter.invalidate();
+      toast.success("All rocks cleared");
+      setClearConfirmOpen(false);
     },
     onError: (e) => toast.error(e.message),
   });
@@ -679,14 +704,14 @@ export default function Manage() {
 
   // Group by quarter if "All" is selected
   const grouped = useMemo(() => {
-    if (activeQuarter !== "All") return { [activeQuarter]: filtered };
+    if (tabQuarter !== "All") return { [tabQuarter]: filtered };
     const groups: Record<string, typeof filtered> = {};
     filtered.forEach(r => {
       if (!groups[r.quarter]) groups[r.quarter] = [];
       groups[r.quarter].push(r);
     });
     return groups;
-  }, [filtered, activeQuarter]);
+  }, [filtered, tabQuarter]);
 
   const activeFiltersCount = [
     filterOwner !== "All",
@@ -705,29 +730,60 @@ export default function Manage() {
             Create, edit, and organise rocks across all quarters. Manage subtasks, milestones, tags, and deadlines.
           </p>
         </div>
-        {isAdmin && (
-          <Button onClick={() => setCreateOpen(true)} className="flex-shrink-0 gap-1.5">
-            <Plus className="w-4 h-4" />New Rock
-          </Button>
-        )}
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {isAdmin && (
+            <>
+              <Button onClick={() => setCreateOpen(true)} className="gap-1.5">
+                <Plus className="w-4 h-4" />New Rock
+              </Button>
+              <Button
+                variant="outline"
+                className="gap-1.5 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                onClick={() => setClearConfirmOpen(true)}
+              >
+                <Trash className="w-4 h-4" />Clear All
+              </Button>
+            </>
+          )}
+        </div>
       </div>
 
-      {/* Quarter Tabs */}
-      <div className="flex items-center gap-1 p-1 bg-muted rounded-xl w-fit">
-        {(["All", ...QUARTERS] as const).map(q => (
-          <button
-            key={q}
-            onClick={() => setActiveQuarter(q)}
-            className={cn(
-              "px-3 py-1.5 rounded-lg text-sm font-medium transition-all",
-              activeQuarter === q
-                ? "bg-white text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            )}
+      {/* Quarter Tabs + Set Active Quarter */}
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-1 p-1 bg-muted rounded-xl">
+          {(["All", ...QUARTERS] as const).map(q => (
+            <button
+              key={q}
+              onClick={() => setTabQuarter(q)}
+              className={cn(
+                "px-3 py-1.5 rounded-lg text-sm font-medium transition-all",
+                tabQuarter === q
+                  ? "bg-white text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+        {isAdmin && tabQuarter !== "All" && tabQuarter !== globalActiveQuarter && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
+            disabled={setActiveQuarterMutation.isPending}
+            onClick={() => setActiveQuarterMutation.mutate({ quarter: tabQuarter as Quarter })}
           >
-            {q}
-          </button>
-        ))}
+            <Zap className="w-3.5 h-3.5" />
+            Set {tabQuarter} as Active
+          </Button>
+        )}
+        {tabQuarter !== "All" && tabQuarter === globalActiveQuarter && (
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-primary px-2.5 py-1 rounded-full bg-primary/8 border border-primary/20">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            Active Quarter
+          </span>
+        )}
       </div>
 
       {/* Filter bar */}
@@ -827,7 +883,7 @@ export default function Manage() {
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
           Showing <span className="font-semibold text-foreground">{filtered.length}</span> rock{filtered.length !== 1 ? "s" : ""}
-          {activeQuarter !== "All" && <> in <span className="font-semibold text-foreground">{activeQuarter}</span></>}
+          {tabQuarter !== "All" && <> in <span className="font-semibold text-foreground">{tabQuarter}</span></>}
         </p>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           {OWNERS.map(o => {
@@ -857,7 +913,7 @@ export default function Manage() {
       ) : (
         Object.entries(grouped).map(([quarter, rocks]) => (
           <div key={quarter}>
-            {activeQuarter === "All" && (
+            {tabQuarter === "All" && (
               <div className="flex items-center gap-3 mb-3">
                 <span className={cn("px-3 py-1 rounded-full text-xs font-semibold border", QUARTER_COLORS[quarter as Quarter] ?? "bg-muted text-muted-foreground border-border")}>
                   {quarter}
@@ -901,7 +957,7 @@ export default function Manage() {
           open={createOpen}
           onClose={() => setCreateOpen(false)}
           mode="create"
-          initialData={{ quarter: activeQuarter !== "All" ? activeQuarter : "Q2 2026" }}
+          initialData={{ quarter: tabQuarter !== "All" ? tabQuarter : "Q2 2026" }}
         />
       )}
 
@@ -914,6 +970,30 @@ export default function Manage() {
           initialData={{ id: editRock.id, ...editRock.data }}
         />
       )}
+
+      {/* Clear All Rocks Confirmation */}
+      <AlertDialog open={clearConfirmOpen} onOpenChange={open => !open && setClearConfirmOpen(false)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-red-600">
+              <Trash className="w-5 h-5" /> Clear All Rocks
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete <strong>every rock</strong> in the database — all subtasks, milestones, and comments included. This action <strong>cannot be undone</strong>. Are you absolutely sure?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700 text-white"
+              onClick={() => clearAllRocksMutation.mutate()}
+              disabled={clearAllRocksMutation.isPending}
+            >
+              {clearAllRocksMutation.isPending ? "Clearing..." : "Yes, Clear All Rocks"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Delete Confirmation */}
       <AlertDialog open={deleteRockId !== null} onOpenChange={open => !open && setDeleteRockId(null)}>

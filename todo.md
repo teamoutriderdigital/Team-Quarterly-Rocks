@@ -89,3 +89,14 @@
 - [x] Quarter switcher (Q1 2026 / Q2 2026 / Q3 2026 / Q4 2026)
 - [x] Sidebar nav item: "Manage Rocks" with Settings icon
 - [x] Seed Q2 2026 rocks: 4 company rocks + 4 Jack + 4 Daniel + 3 Darko with all subtasks and milestones
+
+## Active Quarter & Clear Rocks (New Feature)
+- [x] Add app_settings table to schema (key/value store for activeQuarter)
+- [x] tRPC: getActiveQuarter and setActiveQuarter procedures
+- [x] tRPC: clearAllRocks admin procedure (delete all rocks, subtasks, milestones, comments)
+- [x] AppLayout: sidebar quarter badge shows active quarter from DB, not hardcoded Q1 2026
+- [x] Manage page: "Set as Active Quarter" button per quarter tab
+- [x] Manage page: "Clear All Rocks" danger button (admin only, with confirmation)
+- [x] Dashboard: use active quarter from DB as default, show quarter switcher
+- [x] Rock Cards, Timeline, At-Risk, Reminders, Digest: all default to active quarter
+- [x] React context: QuarterContext to share active quarter across all pages

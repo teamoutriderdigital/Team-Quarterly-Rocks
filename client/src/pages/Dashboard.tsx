@@ -23,8 +23,7 @@ import {
   getOwnerBarColor,
 } from "@/lib/utils";
 import type { RockStatus } from "@/lib/utils";
-
-const QUARTER = "Q1 2026";
+import { useActiveQuarter } from "@/contexts/QuarterContext";
 
 function ProgressBar({ value, color, className }: { value: number; color: string; className?: string }) {
   const [width, setWidth] = useState(0);
@@ -48,8 +47,13 @@ function StatusDot({ progress, status }: { progress: number; status: RockStatus 
   return <span className="w-2.5 h-2.5 rounded-full bg-yellow-500 flex-shrink-0" />;
 }
 
+const QUARTERS = ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026"] as const;
+
 export default function Dashboard() {
-  const { data, isLoading, refetch } = trpc.dashboard.teamStats.useQuery({ quarter: QUARTER });
+  const { activeQuarter: globalActiveQuarter } = useActiveQuarter();
+  const [selectedQuarter, setSelectedQuarter] = useState<string | null>(null);
+  const displayQuarter = selectedQuarter ?? globalActiveQuarter;
+  const { data, isLoading, refetch } = trpc.dashboard.teamStats.useQuery({ quarter: displayQuarter });
 
   const now = new Date();
   const lastUpdated = now.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
@@ -81,13 +85,35 @@ export default function Dashboard() {
             Last updated: {lastUpdated}
           </p>
         </div>
-        <button
-          onClick={() => refetch()}
-          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg border border-border hover:bg-muted transition-all"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Quarter switcher */}
+          <div className="hidden sm:flex items-center gap-0.5 p-0.5 bg-muted rounded-lg border border-border">
+            {QUARTERS.map(q => (
+              <button
+                key={q}
+                onClick={() => setSelectedQuarter(q === globalActiveQuarter ? null : q)}
+                className={cn(
+                  "px-2.5 py-1 rounded-md text-xs font-medium transition-all",
+                  displayQuarter === q
+                    ? "bg-white text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {q.replace(" 2026", "")}
+                {q === globalActiveQuarter && displayQuarter === q && (
+                  <span className="ml-1 inline-block w-1 h-1 rounded-full bg-primary align-middle" />
+                )}
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={() => refetch()}
+            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg border border-border hover:bg-muted transition-all"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Team Progress Banner */}
@@ -95,7 +121,7 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-primary" />
-            <span className="text-sm font-semibold text-foreground">Outrider Digital — {QUARTER}</span>
+            <span className="text-sm font-semibold text-foreground">Outrider Digital — {displayQuarter}</span>
           </div>
           <span className={cn("text-2xl font-bold tabular-nums", getProgressTextColor(teamProgress))}>
             {teamProgress}%

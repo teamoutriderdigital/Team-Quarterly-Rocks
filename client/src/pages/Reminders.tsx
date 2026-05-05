@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useActiveQuarter } from "@/contexts/QuarterContext";
 import { toast } from "sonner";
 import { Copy, Check, Bell, MessageSquare } from "lucide-react";
 import {
@@ -11,7 +12,6 @@ import {
   copyToClipboard,
 } from "@/lib/utils";
 
-const QUARTER = "Q1 2026";
 
 function generateRockReminder(rock: any, milestones: any[]): string {
   const rockMilestones = milestones.filter(m => m.rockId === rock.id);
@@ -38,12 +38,12 @@ function generateRockReminder(rock: any, milestones: any[]): string {
   return msg;
 }
 
-function generateWeeklyReminder(owner: string, rocks: any[], milestones: any[]): string {
+function generateWeeklyReminder(owner: string, rocks: any[], milestones: any[], activeQuarter: string): string {
   const ownerRocks = rocks.filter(r => r.owner === owner);
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
   let msg = `📋 **Weekly Rock Check-In — ${today}**\n\n`;
-  msg += `Hey @${owner}! Here's your ${QUARTER} rock status:\n\n`;
+  msg += `Hey @${owner}! Here's your ${activeQuarter} rock status:\n\n`;
 
   ownerRocks.forEach(rock => {
     msg += generateRockReminder(rock, milestones) + "\n";
@@ -89,8 +89,9 @@ function CopyButton({ text, label }: { text: string; label?: string }) {
 }
 
 export default function Reminders() {
+  const { activeQuarter } = useActiveQuarter();
   const [selectedOwner, setSelectedOwner] = useState<string>("All");
-  const { data, isLoading } = trpc.dashboard.teamStats.useQuery({ quarter: QUARTER });
+  const { data, isLoading } = trpc.dashboard.teamStats.useQuery({ quarter: activeQuarter });
 
   const rocks = data?.rocks ?? [];
   const milestones = data?.milestones ?? [];
@@ -135,7 +136,7 @@ export default function Reminders() {
       <div className="space-y-6">
         {displayOwners.map(owner => {
           const ownerRocks = rocks.filter(r => r.owner === owner);
-          const weeklyMsg = generateWeeklyReminder(owner, rocks, milestones);
+          const weeklyMsg = generateWeeklyReminder(owner, rocks, milestones, activeQuarter);
 
           return (
             <div key={owner} className={cn("bg-white rounded-2xl border shadow-sm overflow-hidden", 
