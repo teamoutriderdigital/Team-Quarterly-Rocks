@@ -100,3 +100,9 @@
 - [x] Dashboard: use active quarter from DB as default, show quarter switcher
 - [x] Rock Cards, Timeline, At-Risk, Reminders, Digest: all default to active quarter
 - [x] React context: QuarterContext to share active quarter across all pages
+
+## Discord Friday Reminders (Scheduled Task)
+- [x] Add DISCORD_WEBHOOK_URL secret via webdev_request_secrets
+- [x] Add POST /api/scheduled/discord-reminder endpoint (accepts scheduled task cookie auth)
+- [x] Endpoint fetches active quarter rocks, builds rich Discord embed per person, posts to webhook
+- [x] Configure Friday 9am scheduled task that calls the endpoint
