@@ -4,6 +4,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { buildAndSendDiscordReminder } from "./discordReminder";
 import {
   calcRockProgress,
   createComment,
@@ -298,6 +299,23 @@ const dashboardRouter = router({
     }),
 });
 
+// ─── Reminders Router ──────────────────────────────────────────────────────
+
+const remindersRouter = router({
+  sendToDiscord: protectedProcedure
+    .mutation(async ({ ctx }) => {
+      if (ctx.user.role !== "admin") {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can send Discord reminders" });
+      }
+      const quarter = await getActiveQuarter();
+      const result = await buildAndSendDiscordReminder(quarter);
+      if (!result.ok) {
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: result.error ?? "Failed to send Discord reminder" });
+      }
+      return { success: true, quarter };
+    }),
+});
+
 // ─── Settings Router ────────────────────────────────────────────────────────
 
 const settingsRouter = router({
@@ -339,6 +357,7 @@ export const appRouter = router({
   comments: commentsRouter,
   dashboard: dashboardRouter,
   settings: settingsRouter,
+  reminders: remindersRouter,
 });
 
 export type AppRouter = typeof appRouter;

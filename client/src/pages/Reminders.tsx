@@ -2,7 +2,8 @@ import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { useActiveQuarter } from "@/contexts/QuarterContext";
 import { toast } from "sonner";
-import { Copy, Check, Bell, MessageSquare } from "lucide-react";
+import { Copy, Check, Bell, MessageSquare, Send, Loader2 } from "lucide-react";
+import { useAuth } from "@/_core/hooks/useAuth";
 import {
   cn,
   formatDateShort,
@@ -91,7 +92,24 @@ function CopyButton({ text, label }: { text: string; label?: string }) {
 export default function Reminders() {
   const { activeQuarter } = useActiveQuarter();
   const [selectedOwner, setSelectedOwner] = useState<string>("All");
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const { data, isLoading } = trpc.dashboard.teamStats.useQuery({ quarter: activeQuarter });
+
+  const sendToDiscord = trpc.reminders.sendToDiscord.useMutation({
+    onSuccess: (res) => {
+      toast.success(`✅ Discord reminder sent for ${res.quarter}!`, {
+        description: "All team members have been notified in your Discord channel.",
+        duration: 5000,
+      });
+    },
+    onError: (err) => {
+      toast.error("Failed to send Discord reminder", {
+        description: err.message,
+        duration: 6000,
+      });
+    },
+  });
 
   const rocks = data?.rocks ?? [];
   const milestones = data?.milestones ?? [];
@@ -112,9 +130,29 @@ export default function Reminders() {
 
   return (
     <div className="p-6 lg:p-8 space-y-6 max-w-5xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground tracking-tight">Reminders</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Pre-written Discord / Slack messages — one-click copy</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">Reminders</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Pre-written Discord / Slack messages — one-click copy</p>
+        </div>
+        {isAdmin && (
+          <button
+            onClick={() => sendToDiscord.mutate()}
+            disabled={sendToDiscord.isPending}
+            className={cn(
+              "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex-shrink-0 shadow-sm",
+              sendToDiscord.isPending
+                ? "bg-indigo-100 text-indigo-400 cursor-not-allowed"
+                : "bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95"
+            )}
+          >
+            {sendToDiscord.isPending ? (
+              <><Loader2 className="w-4 h-4 animate-spin" />Sending...</>
+            ) : (
+              <><Send className="w-4 h-4" />Send to Discord</>
+            )}
+          </button>
+        )}
       </div>
 
       {/* Filter */}

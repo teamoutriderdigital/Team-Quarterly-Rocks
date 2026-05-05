@@ -217,6 +217,13 @@ async function postToDiscord(payload: DiscordPayload): Promise<{ ok: boolean; er
   }
 }
 
+// ─── Public API (used by tRPC router) ───────────────────────────────────────
+
+export async function buildAndSendDiscordReminder(quarter: string): Promise<{ ok: boolean; error?: string }> {
+  const payload = await buildDiscordPayload(quarter);
+  return postToDiscord(payload);
+}
+
 // ─── Route Registration ───────────────────────────────────────────────────────
 
 export function registerDiscordReminderRoute(app: Express): void {

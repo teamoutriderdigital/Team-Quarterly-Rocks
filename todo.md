@@ -106,3 +106,8 @@
 - [x] Add POST /api/scheduled/discord-reminder endpoint (accepts scheduled task cookie auth)
 - [x] Endpoint fetches active quarter rocks, builds rich Discord embed per person, posts to webhook
 - [x] Configure Friday 9am scheduled task that calls the endpoint
+
+## Send to Discord Button + Friday Schedule
+- [x] Add tRPC mutation: reminders.sendToDiscord (admin-only, calls the Discord webhook)
+- [x] Add "Send to Discord" button in Reminders page header with loading/success/error states
+- [ ] Configure Friday 9am recurring scheduled task
