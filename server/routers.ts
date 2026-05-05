@@ -21,6 +21,7 @@ import {
   getSubtasksByRock,
   getSubtasksByRocks,
   seedDatabase,
+  seedQ2Database,
   toggleSubtask,
   updateMilestone,
   updateRock,
@@ -41,6 +42,7 @@ const rocksRouter = router({
     .input(z.object({ quarter: z.string().optional(), owner: z.string().optional(), archived: z.boolean().optional() }))
     .query(async ({ input }) => {
       await seedDatabase();
+      await seedQ2Database();
       return getRocks(input.quarter, input.owner, input.archived ?? false);
     }),
 
@@ -61,6 +63,8 @@ const rocksRouter = router({
       deadline: z.date(),
       status: z.enum(STATUSES).optional(),
       notes: z.string().optional(),
+      tags: z.string().optional(),
+      rockType: z.enum(["individual", "company"]).optional(),
     }))
     .mutation(async ({ input, ctx }) => {
       if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN", message: "Only admin can create rocks" });
@@ -72,6 +76,8 @@ const rocksRouter = router({
         deadline: input.deadline,
         status: input.status ?? "Not Started",
         notes: input.notes,
+        tags: input.tags,
+        rockType: input.rockType ?? "individual",
       });
     }),
 
@@ -88,6 +94,8 @@ const rocksRouter = router({
       notes: z.string().optional(),
       discussedInL10: z.boolean().optional(),
       archived: z.boolean().optional(),
+      tags: z.string().nullable().optional(),
+      rockType: z.enum(["individual", "company"]).optional(),
     }))
     .mutation(async ({ input, ctx }) => {
       const rock = await getRockById(input.id);
@@ -225,6 +233,7 @@ const dashboardRouter = router({
     .input(z.object({ quarter: z.string().optional() }))
     .query(async ({ input }) => {
       await seedDatabase();
+      await seedQ2Database();
       const quarter = input.quarter ?? "Q1 2026";
       const allRocks = await getRocks(quarter, undefined, false);
       if (allRocks.length === 0) return { rocks: [], subtasks: [], milestones: [], teamProgress: 0, memberStats: [] };

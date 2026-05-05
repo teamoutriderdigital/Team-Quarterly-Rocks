@@ -10,6 +10,7 @@ import Timeline from "./pages/Timeline";
 import AtRisk from "./pages/AtRisk";
 import Reminders from "./pages/Reminders";
 import Digest from "./pages/Digest";
+import Manage from "./pages/Manage";
 import AppLayout from "./components/AppLayout";
 
 function Router() {
@@ -22,6 +23,7 @@ function Router() {
         <Route path="/at-risk" component={AtRisk} />
         <Route path="/reminders" component={Reminders} />
         <Route path="/digest" component={Digest} />
+        <Route path="/manage" component={Manage} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

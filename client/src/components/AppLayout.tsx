@@ -9,6 +9,7 @@ import {
   FileText,
   Menu,
   Gem,
+  Settings2,
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { path: "/at-risk", label: "At Risk", icon: AlertTriangle },
   { path: "/reminders", label: "Reminders", icon: Bell },
   { path: "/digest", label: "Weekly Digest", icon: FileText },
+  { path: "/manage", label: "Manage Rocks", icon: Settings2 },
 ];
 
 interface AppLayoutProps {

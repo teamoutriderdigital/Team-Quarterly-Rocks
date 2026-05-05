@@ -73,4 +73,19 @@
 - [x] Vitest unit tests (14 tests passing)
 
 ## Deployment
-- [ ] Save checkpoint and publish
+- [x] Save checkpoint and publish
+
+## Rock Management Tab (New Feature)
+- [x] Add "tags" column to rocks table in schema + migrate
+- [x] Add "quarter" selector to schema enum (Q1 2026, Q2 2026, Q3 2026, Q4 2026)
+- [x] tRPC: updateRock with tags, status, deadline, quarter, smartObjective, manualProgress
+- [x] tRPC: addSubtask, deleteSubtask per rock
+- [x] tRPC: addMilestone, deleteMilestone per rock
+- [x] Build /manage page: full CRUD table of all rocks with inline editing
+- [x] Create Rock modal: title, owner, quarter, deadline, status, tags, SMART objective
+- [x] Edit Rock modal/drawer: all fields + subtask manager + milestone manager
+- [x] Delete Rock with confirmation dialog
+- [x] Filter bar: by quarter, owner, status, tags
+- [x] Quarter switcher (Q1 2026 / Q2 2026 / Q3 2026 / Q4 2026)
+- [x] Sidebar nav item: "Manage Rocks" with Settings icon
+- [x] Seed Q2 2026 rocks: 4 company rocks + 4 Jack + 4 Daniel + 3 Darko with all subtasks and milestones

@@ -15,6 +15,13 @@
       "when": 1777966796203,
       "tag": "0001_cooing_terrax",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1777968553127,
+      "tag": "0002_curious_ironclad",
+      "breakpoints": true
     }
   ]
 }

@@ -391,3 +391,386 @@ export async function seedDatabase() {
 
   console.log("[Seed] Database seeded successfully with 7 rocks, subtasks, milestones, and comments.");
 }
+
+// ─── Q2 2026 Seed ─────────────────────────────────────────────────────────────
+
+export async function seedQ2Database() {
+  const db = await getDb();
+  if (!db) return;
+
+  // Check if Q2 already seeded
+  const existing = await db.select().from(rocks).where(eq(rocks.quarter, "Q2 2026")).limit(1);
+  if (existing.length > 0) return;
+
+  const q2 = (d: string) => new Date(d + "T23:59:59Z");
+
+  // ── COMPANY ROCK 1: Jack – 10 Qualified Sales Calls/Week ───────────────────
+  await db.insert(rocks).values({
+    title: "10 Qualified Sales Calls/Week",
+    owner: "Jack",
+    quarter: "Q2 2026",
+    rockType: "company",
+    tags: "sales,pipeline,company-rock",
+    smartObjective: "Average 10+ qualified sales calls booked per week for the final 4 weeks of Q2 (June 1–30, 2026). Tracked via CRM weekly scorecard.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-06-30"),
+    status: "Not Started",
+    notes: "Company accountability rock. Reviewed every L10.",
+  });
+  const cRock1 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: cRock1.id, name: "Setter hired and trained", dueDate: q2("2026-05-15"), completed: false, sortOrder: 1 },
+    { rockId: cRock1.id, name: "Cold email system live (500+ emails/week)", dueDate: q2("2026-04-30"), completed: false, sortOrder: 2 },
+    { rockId: cRock1.id, name: "Average 10+ calls/week for final 4 weeks", dueDate: q2("2026-06-30"), completed: false, sortOrder: 3 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: cRock1.id, description: "Cold email system live", targetDate: q2("2026-04-30"), status: "Not Started" },
+    { rockId: cRock1.id, description: "Setter booking 5+ calls/week", targetDate: q2("2026-06-15"), status: "Not Started" },
+    { rockId: cRock1.id, description: "10+ calls/week sustained for 4 weeks", targetDate: q2("2026-06-30"), status: "Not Started" },
+  ]);
+
+  // ── COMPANY ROCK 2: Jack – Sign 15 New Retainer Clients ────────────────────
+  await db.insert(rocks).values({
+    title: "Sign 15 New Retainer Clients",
+    owner: "Jack",
+    quarter: "Q2 2026",
+    rockType: "company",
+    tags: "sales,revenue,company-rock",
+    smartObjective: "Sign 15 new HDL/Outrider retainer contracts by June 30, 2026. Tracked via signed contracts in CRM.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-06-30"),
+    status: "Not Started",
+    notes: "Company accountability rock. Reviewed every L10.",
+  });
+  const cRock2 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: cRock2.id, name: "5 new clients signed by May 15", dueDate: q2("2026-05-15"), completed: false, sortOrder: 1 },
+    { rockId: cRock2.id, name: "10 new clients signed by June 1", dueDate: q2("2026-06-01"), completed: false, sortOrder: 2 },
+    { rockId: cRock2.id, name: "15 new clients signed by June 30", dueDate: q2("2026-06-30"), completed: false, sortOrder: 3 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: cRock2.id, description: "5 clients signed", targetDate: q2("2026-05-15"), status: "Not Started" },
+    { rockId: cRock2.id, description: "10 clients signed", targetDate: q2("2026-06-01"), status: "Not Started" },
+    { rockId: cRock2.id, description: "15 clients signed", targetDate: q2("2026-06-30"), status: "Not Started" },
+  ]);
+
+  // ── COMPANY ROCK 3: Daniel – Onboarding in ≤10 Days ────────────────────────
+  await db.insert(rocks).values({
+    title: "Onboarding in ≤10 Days",
+    owner: "Daniel",
+    quarter: "Q2 2026",
+    rockType: "company",
+    tags: "operations,onboarding,company-rock",
+    smartObjective: "100% of Q2 clients go live within 10 business days of signing. Tracked via onboarding pipeline dashboard.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-06-30"),
+    status: "Not Started",
+    notes: "Company accountability rock. Reviewed every L10.",
+  });
+  const cRock3 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: cRock3.id, name: "Onboarding SOP documented and tested", dueDate: q2("2026-05-31"), completed: false, sortOrder: 1 },
+    { rockId: cRock3.id, name: "First 5 Q2 clients onboarded in ≤10 days", dueDate: q2("2026-05-31"), completed: false, sortOrder: 2 },
+    { rockId: cRock3.id, name: "100% of Q2 clients onboarded in ≤10 days", dueDate: q2("2026-06-30"), completed: false, sortOrder: 3 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: cRock3.id, description: "Onboarding SOP complete", targetDate: q2("2026-05-31"), status: "Not Started" },
+    { rockId: cRock3.id, description: "All Q2 clients onboarded on time", targetDate: q2("2026-06-30"), status: "Not Started" },
+  ]);
+
+  // ── COMPANY ROCK 4: Daniel – Pass Vacation Test ─────────────────────────────
+  await db.insert(rocks).values({
+    title: "Pass Vacation Test (1 Person)",
+    owner: "Daniel",
+    quarter: "Q2 2026",
+    rockType: "company",
+    tags: "operations,resilience,company-rock",
+    smartObjective: "One team member takes 5 consecutive days off with zero client escalations. Coverage plan documented and tested by June 15, 2026.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-06-15"),
+    status: "Not Started",
+    notes: "Company accountability rock. Reviewed every L10.",
+  });
+  const cRock4 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: cRock4.id, name: "Document role coverage plan for each team member", dueDate: q2("2026-05-31"), completed: false, sortOrder: 1 },
+    { rockId: cRock4.id, name: "Execute vacation test (1 person, 5 days)", dueDate: q2("2026-06-15"), completed: false, sortOrder: 2 },
+    { rockId: cRock4.id, name: "Zero escalations during test period", dueDate: q2("2026-06-15"), completed: false, sortOrder: 3 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: cRock4.id, description: "Coverage plan documented", targetDate: q2("2026-05-31"), status: "Not Started" },
+    { rockId: cRock4.id, description: "Vacation test executed successfully", targetDate: q2("2026-06-15"), status: "Not Started" },
+  ]);
+
+  // ── JACK INDIVIDUAL ROCK 1: Hire a Setter ───────────────────────────────────
+  await db.insert(rocks).values({
+    title: "Hire a Setter",
+    owner: "Jack",
+    quarter: "Q2 2026",
+    rockType: "individual",
+    tags: "sales,hiring,pipeline",
+    smartObjective: "Hire, train, and have a setter booking 5+ qualified calls/week by May 15, 2026. Setter is the single point of failure for 10 calls/week goal.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-05-15"),
+    status: "Not Started",
+    notes: "Critical dependency. If this slips, entire sales rock is at risk.",
+  });
+  const jRock1 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: jRock1.id, name: "Post setter job description", dueDate: q2("2026-04-15"), completed: false, sortOrder: 1 },
+    { rockId: jRock1.id, name: "Interview and select setter", dueDate: q2("2026-04-30"), completed: false, sortOrder: 2 },
+    { rockId: jRock1.id, name: "Complete setter training", dueDate: q2("2026-05-10"), completed: false, sortOrder: 3 },
+    { rockId: jRock1.id, name: "Setter booking 5+ calls/week", dueDate: q2("2026-05-15"), completed: false, sortOrder: 4 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: jRock1.id, description: "Setter hired", targetDate: q2("2026-04-30"), status: "Not Started" },
+    { rockId: jRock1.id, description: "Setter trained and booking 5+ calls/week", targetDate: q2("2026-05-15"), status: "Not Started" },
+  ]);
+
+  // ── JACK INDIVIDUAL ROCK 2: Launch Cold Email System ───────────────────────
+  await db.insert(rocks).values({
+    title: "Launch Cold Email System",
+    owner: "Jack",
+    quarter: "Q2 2026",
+    rockType: "individual",
+    tags: "sales,marketing,pipeline",
+    smartObjective: "Cold email system live by April 30: 500+ emails/week, 2+ calls/week booked from email channel. Infrastructure, lists, and copy ready.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-04-30"),
+    status: "Not Started",
+    notes: "Critical dependency. Infrastructure, lists, and copy must be ready in 3 weeks.",
+  });
+  const jRock2 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: jRock2.id, name: "Set up email sending infrastructure", dueDate: q2("2026-04-15"), completed: false, sortOrder: 1 },
+    { rockId: jRock2.id, name: "Build prospect lists (500+ contacts)", dueDate: q2("2026-04-20"), completed: false, sortOrder: 2 },
+    { rockId: jRock2.id, name: "Write email copy and sequences", dueDate: q2("2026-04-25"), completed: false, sortOrder: 3 },
+    { rockId: jRock2.id, name: "System live: 500+ emails/week", dueDate: q2("2026-04-30"), completed: false, sortOrder: 4 },
+    { rockId: jRock2.id, name: "2+ calls/week booked from email", dueDate: q2("2026-05-15"), completed: false, sortOrder: 5 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: jRock2.id, description: "Cold email system live", targetDate: q2("2026-04-30"), status: "Not Started" },
+    { rockId: jRock2.id, description: "2+ calls/week from email", targetDate: q2("2026-05-15"), status: "Not Started" },
+  ]);
+
+  // ── JACK INDIVIDUAL ROCK 3: Close 15 Clients ───────────────────────────────
+  await db.insert(rocks).values({
+    title: "Close 15 Clients",
+    owner: "Jack",
+    quarter: "Q2 2026",
+    rockType: "individual",
+    tags: "sales,revenue,closing",
+    smartObjective: "Personal accountability for the company rock: sign 15 new HDL/Outrider retainer clients by June 30, 2026. Jack sells, doesn't build.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-06-30"),
+    status: "Not Started",
+    notes: "Jack sells, doesn't build. Every hour on systems instead of sales is lost revenue.",
+  });
+  const jRock3 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: jRock3.id, name: "5 clients closed by May 15", dueDate: q2("2026-05-15"), completed: false, sortOrder: 1 },
+    { rockId: jRock3.id, name: "10 clients closed by June 1", dueDate: q2("2026-06-01"), completed: false, sortOrder: 2 },
+    { rockId: jRock3.id, name: "15 clients closed by June 30", dueDate: q2("2026-06-30"), completed: false, sortOrder: 3 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: jRock3.id, description: "5 clients closed", targetDate: q2("2026-05-15"), status: "Not Started" },
+    { rockId: jRock3.id, description: "10 clients closed", targetDate: q2("2026-06-01"), status: "Not Started" },
+    { rockId: jRock3.id, description: "15 clients closed", targetDate: q2("2026-06-30"), status: "Not Started" },
+  ]);
+
+  // ── JACK INDIVIDUAL ROCK 4: Define Founder Brand Channel ───────────────────
+  await db.insert(rocks).values({
+    title: "Define Founder Brand Channel",
+    owner: "Jack",
+    quarter: "Q2 2026",
+    rockType: "individual",
+    tags: "marketing,brand,content",
+    smartObjective: "Pick ONE channel, post 3x/week for 8 weeks. Decision made by May 15, 2026. Builds future pipeline.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-05-15"),
+    status: "Not Started",
+    notes: "Future pipeline investment. Pick one channel and commit.",
+  });
+  const jRock4 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: jRock4.id, name: "Evaluate channel options (LinkedIn, YouTube, X, etc.)", dueDate: q2("2026-04-20"), completed: false, sortOrder: 1 },
+    { rockId: jRock4.id, name: "Pick ONE channel and commit", dueDate: q2("2026-05-15"), completed: false, sortOrder: 2 },
+    { rockId: jRock4.id, name: "Post 3x/week for first 4 weeks", dueDate: q2("2026-06-15"), completed: false, sortOrder: 3 },
+    { rockId: jRock4.id, name: "Post 3x/week for 8 weeks total", dueDate: q2("2026-06-30"), completed: false, sortOrder: 4 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: jRock4.id, description: "Channel decision made", targetDate: q2("2026-05-15"), status: "Not Started" },
+    { rockId: jRock4.id, description: "4 weeks of 3x/week posting", targetDate: q2("2026-06-15"), status: "Not Started" },
+    { rockId: jRock4.id, description: "8 weeks of 3x/week posting", targetDate: q2("2026-06-30"), status: "Not Started" },
+  ]);
+
+  // ── DANIEL INDIVIDUAL ROCK 1: Onboarding SOP ───────────────────────────────
+  await db.insert(rocks).values({
+    title: "Onboarding SOP <10 Days",
+    owner: "Daniel",
+    quarter: "Q2 2026",
+    rockType: "individual",
+    tags: "operations,onboarding,sop",
+    smartObjective: "Documented onboarding process, tested on 3+ clients, repeatable by anyone. Complete by May 31, 2026.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-05-31"),
+    status: "Not Started",
+    notes: "Supports company onboarding rock.",
+  });
+  const dRock1 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: dRock1.id, name: "Map current onboarding process end-to-end", dueDate: q2("2026-04-20"), completed: false, sortOrder: 1 },
+    { rockId: dRock1.id, name: "Document SOP with step-by-step instructions", dueDate: q2("2026-05-10"), completed: false, sortOrder: 2 },
+    { rockId: dRock1.id, name: "Test SOP on 3+ clients", dueDate: q2("2026-05-25"), completed: false, sortOrder: 3 },
+    { rockId: dRock1.id, name: "SOP repeatable by anyone on team", dueDate: q2("2026-05-31"), completed: false, sortOrder: 4 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: dRock1.id, description: "SOP draft complete", targetDate: q2("2026-05-10"), status: "Not Started" },
+    { rockId: dRock1.id, description: "SOP tested on 3+ clients", targetDate: q2("2026-05-31"), status: "Not Started" },
+  ]);
+
+  // ── DANIEL INDIVIDUAL ROCK 2: Vacation Test Coverage Plan ──────────────────
+  await db.insert(rocks).values({
+    title: "Vacation Test Coverage Plan",
+    owner: "Daniel",
+    quarter: "Q2 2026",
+    rockType: "individual",
+    tags: "operations,resilience,coverage",
+    smartObjective: "Document who covers what for each role. Test with 1 person taking 5 days off by June 15, 2026.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-06-15"),
+    status: "Not Started",
+    notes: "Supports company vacation test rock.",
+  });
+  const dRock2 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: dRock2.id, name: "Document coverage responsibilities per role", dueDate: q2("2026-05-15"), completed: false, sortOrder: 1 },
+    { rockId: dRock2.id, name: "Review and sign off coverage plan with team", dueDate: q2("2026-05-31"), completed: false, sortOrder: 2 },
+    { rockId: dRock2.id, name: "Execute test: 1 person, 5 days off", dueDate: q2("2026-06-15"), completed: false, sortOrder: 3 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: dRock2.id, description: "Coverage plan documented", targetDate: q2("2026-05-31"), status: "Not Started" },
+    { rockId: dRock2.id, description: "Vacation test executed", targetDate: q2("2026-06-15"), status: "Not Started" },
+  ]);
+
+  // ── DANIEL INDIVIDUAL ROCK 3: Client Communication Cadence ─────────────────
+  await db.insert(rocks).values({
+    title: "Client Communication Cadence",
+    owner: "Daniel",
+    quarter: "Q2 2026",
+    rockType: "individual",
+    tags: "operations,retention,communication",
+    smartObjective: "Standardized client touchpoints documented and implemented by May 15, 2026. Supports retention.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-05-15"),
+    status: "Not Started",
+    notes: "Supports retention goal.",
+  });
+  const dRock3 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: dRock3.id, name: "Audit current client communication touchpoints", dueDate: q2("2026-04-20"), completed: false, sortOrder: 1 },
+    { rockId: dRock3.id, name: "Define standardized cadence (weekly/monthly/quarterly)", dueDate: q2("2026-04-30"), completed: false, sortOrder: 2 },
+    { rockId: dRock3.id, name: "Document and implement cadence", dueDate: q2("2026-05-15"), completed: false, sortOrder: 3 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: dRock3.id, description: "Communication cadence documented and live", targetDate: q2("2026-05-15"), status: "Not Started" },
+  ]);
+
+  // ── DANIEL INDIVIDUAL ROCK 4: Reporting Automation v1 ──────────────────────
+  await db.insert(rocks).values({
+    title: "Reporting Automation v1",
+    owner: "Daniel",
+    quarter: "Q2 2026",
+    rockType: "individual",
+    tags: "operations,efficiency,automation",
+    smartObjective: "Weekly client reports generated in <30 minutes by June 15, 2026. Supports operational efficiency.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-06-15"),
+    status: "Not Started",
+    notes: "Supports efficiency goal.",
+  });
+  const dRock4 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: dRock4.id, name: "Audit current reporting process and time", dueDate: q2("2026-04-20"), completed: false, sortOrder: 1 },
+    { rockId: dRock4.id, name: "Identify automation opportunities", dueDate: q2("2026-04-30"), completed: false, sortOrder: 2 },
+    { rockId: dRock4.id, name: "Build v1 automated reporting system", dueDate: q2("2026-05-31"), completed: false, sortOrder: 3 },
+    { rockId: dRock4.id, name: "Reports generated in <30 min consistently", dueDate: q2("2026-06-15"), completed: false, sortOrder: 4 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: dRock4.id, description: "Reporting automation v1 live", targetDate: q2("2026-06-15"), status: "Not Started" },
+  ]);
+
+  // ── DARKO INDIVIDUAL ROCK 1: 3 Delivery Workflow Automations ───────────────
+  await db.insert(rocks).values({
+    title: "3 Delivery Workflow Automations",
+    owner: "Darko",
+    quarter: "Q2 2026",
+    rockType: "individual",
+    tags: "delivery,automation,efficiency",
+    smartObjective: "3 tasks that previously took 2+ hours now take <30 minutes each. Complete by June 15, 2026. Supports delivery capacity.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-06-15"),
+    status: "Not Started",
+    notes: "Darko capacity estimate: can handle 15-20 clients. Monitor weekly.",
+  });
+  const drRock1 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: drRock1.id, name: "Identify 3 tasks taking 2+ hours", dueDate: q2("2026-04-20"), completed: false, sortOrder: 1 },
+    { rockId: drRock1.id, name: "Build automation #1 (<30 min)", dueDate: q2("2026-05-15"), completed: false, sortOrder: 2 },
+    { rockId: drRock1.id, name: "Build automation #2 (<30 min)", dueDate: q2("2026-05-31"), completed: false, sortOrder: 3 },
+    { rockId: drRock1.id, name: "Build automation #3 (<30 min)", dueDate: q2("2026-06-15"), completed: false, sortOrder: 4 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: drRock1.id, description: "Automation #1 complete", targetDate: q2("2026-05-15"), status: "Not Started" },
+    { rockId: drRock1.id, description: "Automation #2 complete", targetDate: q2("2026-05-31"), status: "Not Started" },
+    { rockId: drRock1.id, description: "All 3 automations complete", targetDate: q2("2026-06-15"), status: "Not Started" },
+  ]);
+
+  // ── DARKO INDIVIDUAL ROCK 2: Case Studies System ───────────────────────────
+  await db.insert(rocks).values({
+    title: "Case Studies System",
+    owner: "Darko",
+    quarter: "Q2 2026",
+    rockType: "individual",
+    tags: "delivery,sales-support,content",
+    smartObjective: "Automated data pull + template system so case studies can be produced in <1 hour each. Complete by May 31, 2026.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-05-31"),
+    status: "Not Started",
+    notes: "Supports sales team with proof of results.",
+  });
+  const drRock2 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: drRock2.id, name: "Design case study template", dueDate: q2("2026-04-25"), completed: false, sortOrder: 1 },
+    { rockId: drRock2.id, name: "Build automated data pull system", dueDate: q2("2026-05-15"), completed: false, sortOrder: 2 },
+    { rockId: drRock2.id, name: "Produce 3 test case studies in <1 hr each", dueDate: q2("2026-05-31"), completed: false, sortOrder: 3 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: drRock2.id, description: "Case studies system complete", targetDate: q2("2026-05-31"), status: "Not Started" },
+  ]);
+
+  // ── DARKO INDIVIDUAL ROCK 3: Medical Tourism Council Site ──────────────────
+  await db.insert(rocks).values({
+    title: "Medical Tourism Council Site",
+    owner: "Darko",
+    quarter: "Q2 2026",
+    rockType: "individual",
+    tags: "delivery,experimentation,web",
+    smartObjective: "Site launched as agent testing playground by June 30, 2026. Experimentation project.",
+    createdAt: new Date("2026-04-06"),
+    deadline: q2("2026-06-30"),
+    status: "Not Started",
+    notes: "Experimentation project. Agent testing playground.",
+  });
+  const drRock3 = (await db.select().from(rocks).orderBy(desc(rocks.id)).limit(1))[0]!;
+  await db.insert(subtasks).values([
+    { rockId: drRock3.id, name: "Define site scope and requirements", dueDate: q2("2026-04-30"), completed: false, sortOrder: 1 },
+    { rockId: drRock3.id, name: "Build site structure and content", dueDate: q2("2026-05-31"), completed: false, sortOrder: 2 },
+    { rockId: drRock3.id, name: "Launch site (agent testing playground)", dueDate: q2("2026-06-30"), completed: false, sortOrder: 3 },
+  ]);
+  await db.insert(milestones).values([
+    { rockId: drRock3.id, description: "Medical Tourism Council site live", targetDate: q2("2026-06-30"), status: "Not Started" },
+  ]);
+
+  console.log("[Seed] Q2 2026 database seeded: 4 company rocks + 4 Jack + 4 Daniel + 3 Darko = 15 rocks.");
+}

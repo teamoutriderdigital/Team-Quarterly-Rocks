@@ -40,6 +40,10 @@ export const rocks = mysqlTable("rocks", {
   archived: boolean("archived").default(false).notNull(),
   // "Discussed in L10" flag for at-risk view
   discussedInL10: boolean("discussedInL10").default(false).notNull(),
+  // Comma-separated tags e.g. "sales,pipeline,company-rock"
+  tags: varchar("tags", { length: 500 }),
+  // Rock type: individual or company-wide
+  rockType: mysqlEnum("rockType", ["individual", "company"]).notNull().default("individual"),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
